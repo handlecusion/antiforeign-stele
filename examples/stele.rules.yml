@@ -1,0 +1,44 @@
+# Example thresholds. Adjust them to your traffic and include any environment
+# or tenant labels needed to keep unrelated services in separate groups.
+groups:
+  - name: stele
+    rules:
+      - alert: SteleHumanBlockRisk
+        # Reject small samples before dividing. Keep shadow and enforce separate.
+        expr: |
+          sum by (job, policy, version, mode) (increase(stele_confirmed_would_block_total{actor="human"}[30m]))
+          /
+          (sum by (job, policy, version, mode) (increase(stele_confirmed_total{actor="human"}[30m])) >= 200)
+          > 0.01
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 1% of confirmed human requests match a block. Review the policy before enforcing it.
+
+      - alert: SteleSdkMissing
+        # Select only routes where the browser observer is expected.
+        expr: |
+          sum by (job, policy, version) (increase(stele_sdk_total{policy="reservations",status="missing"}[10m]))
+          /
+          (sum by (job, policy, version) (increase(stele_requests_total{policy="reservations"}[10m])) >= 100)
+          > 0.20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 20% of requests lack the SDK marker. Check the browser deployment and CORS.
+
+      - alert: SteleBurstCapacity
+        expr: sum by (job, policy, version) (increase(stele_burst_skipped_total{reason="capacity"}[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: The burst counter skipped new keys at capacity. Check key scope and the per-instance limit.
+
+      - alert: SteleDecisionCallbackErrors
+        expr: sum by (job, policy, version) (increase(stele_callback_errors_total[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: A decision callback failed. Check the application telemetry sink.

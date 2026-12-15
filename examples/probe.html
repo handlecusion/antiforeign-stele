@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>척화비 · 자동화 감지 테스트</title>
+<style>
+  body { color: #172831; background: #faf8f1; font: 1rem/1.6 system-ui; margin: 6vh auto; padding: 0 1.25rem; max-width: 36rem; }
+  h1 { font-size: 1.65rem; margin: 0; }
+  label, input, button { display: block; width: 100%; box-sizing: border-box; }
+  label { margin: 1rem 0; }
+  input, button { font: inherit; padding: .65rem; border: 1px solid #707779; border-radius: .35rem; }
+  button { background: #183845; color: white; cursor: pointer; }
+  pre { font: .9rem/1.7 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>척화비 · 자동화 감지 테스트</h1>
+  <p>두 칸을 채우고 판정을 확인하세요. 입력한 내용은 전송하지 않습니다. 이 컴퓨터에 확인 코드와 판정 결과만 표시합니다.</p>
+  <form autocomplete="off">
+    <label>도시<input id="city" placeholder="서울"></label>
+    <label>공연명<input id="show" placeholder="봄 음악회"></label>
+    <button type="submit" disabled>판정 확인</button>
+    <button type="reset">새 입력 시작</button>
+  </form>
+  <pre aria-live="polite"></pre>
+  <a href="/metrics">로컬 Prometheus 지표 보기</a>
+</main>
+<script type="module">
+  import { observeAutomation } from "./browser.js"
+
+  const form = document.querySelector("form")
+  const results = document.querySelector("pre")
+  const monitor = observeAutomation(form)
+  const submit = form.querySelector('[type="submit"]')
+  const reset = form.querySelector('[type="reset"]')
+  let pending
+  const labels = {
+    unknown: "판단 보류", "manual-like": "직접 조작과 유사",
+    suspicious: "자동화 의심", "likely-automated": "자동화 가능성 높음",
+  }
+  async function check(stage, headers) {
+    submit.disabled = reset.disabled = true
+    try {
+      const response = await fetch("/check", { method: "POST", headers })
+      const { code, action, activity, signals, mode, wouldBlock, blockedBy } = await response.json()
+      results.textContent += stage + " · " + labels[activity] + " · HTTP " + response.status + " · " + action + "\n"
+        + mode + (wouldBlock ? " · 차단 조건 충족 · " + blockedBy.join(", ") : " · 차단 조건 없음") + "\n"
+        + "확인 코드 " + code + "\n"
+        + (signals.join(", ") || "감지된 신호 없음") + "\n\n"
+      if (stage === "제출" && response.ok && pending === headers) {
+        pending = undefined
+        monitor.reset()
+      }
+    } catch {
+      results.textContent += "응답을 확인하지 못했습니다. 다시 시도하세요.\n"
+    } finally {
+      submit.disabled = reset.disabled = false
+    }
+  }
+  form.addEventListener("reset", () => {
+    pending = undefined
+    monitor.reset()
+  })
+  form.addEventListener("input", () => { pending = undefined })
+  form.addEventListener("submit", event => {
+    event.preventDefault()
+    if (submit.disabled) return
+    pending ??= monitor.inspect().headers
+    check("제출", pending)
+  })
+  await check("접속", monitor.inspect().headers)
+</script>
+</html>

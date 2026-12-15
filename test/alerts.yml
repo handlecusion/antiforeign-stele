@@ -1,0 +1,82 @@
+rule_files:
+  - ../examples/stele.rules.yml
+evaluation_interval: 1m
+tests:
+  - name: Combine replicas before testing the sample floor and preserve the original mode
+    interval: 1m
+    input_series:
+      - series: 'stele_confirmed_total{job="api",instance="a",policy="checkout",version="2",mode="shadow",actor="human"}'
+        values: '0+5x40'
+      - series: 'stele_confirmed_total{job="api",instance="b",policy="checkout",version="2",mode="shadow",actor="human"}'
+        values: '0+5x40'
+      - series: 'stele_confirmed_would_block_total{job="api",instance="a",policy="checkout",version="2",mode="shadow",actor="human"}'
+        values: '0+1x40'
+      - series: 'stele_confirmed_total{job="api",policy="checkout",version="2",mode="enforce",actor="human"}'
+        values: '0+1x40'
+      - series: 'stele_confirmed_would_block_total{job="api",policy="checkout",version="2",mode="enforce",actor="human"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SteleHumanBlockRisk
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: SteleHumanBlockRisk
+        exp_alerts:
+          - exp_labels: {job: api, policy: checkout, version: "2", mode: shadow, severity: warning}
+            exp_annotations:
+              summary: More than 1% of confirmed human requests match a block. Review the policy before enforcing it.
+
+  - name: SDK coverage applies only to selected browser policies with enough traffic
+    interval: 1m
+    input_series:
+      - series: 'stele_requests_total{policy="reservations",version="1",mode="shadow"}'
+        values: '0+20x20'
+      - series: 'stele_sdk_total{policy="reservations",version="1",status="missing"}'
+        values: '0+5x20'
+      - series: 'stele_requests_total{policy="reservations",version="2",mode="enforce"}'
+        values: '0+2x20'
+      - series: 'stele_sdk_total{policy="reservations",version="2",status="missing"}'
+        values: '0+2x20'
+      - series: 'stele_requests_total{policy="internal",version="1",mode="enforce"}'
+        values: '0+20x20'
+      - series: 'stele_sdk_total{policy="internal",version="1",status="missing"}'
+        values: '0+20x20'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: SteleSdkMissing
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: SteleSdkMissing
+        exp_alerts:
+          - exp_labels: {policy: reservations, version: "1", severity: warning}
+            exp_annotations:
+              summary: More than 20% of requests lack the SDK marker. Check the browser deployment and CORS.
+
+  - name: Report callback and capacity errors independently and clear after recovery
+    interval: 1m
+    input_series:
+      - series: 'stele_callback_errors_total{policy="login",version="1"}'
+        values: '0 0 1+0x10'
+      - series: 'stele_burst_skipped_total{policy="login",version="1",reason="capacity"}'
+        values: '0 0 2+0x10'
+      - series: 'stele_burst_skipped_total{policy="login",version="1",reason="missing"}'
+        values: '0+1x12'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: SteleBurstCapacity
+        exp_alerts:
+          - exp_labels: {policy: login, version: "1", severity: warning}
+            exp_annotations:
+              summary: The burst counter skipped new keys at capacity. Check key scope and the per-instance limit.
+      - eval_time: 4m
+        alertname: SteleDecisionCallbackErrors
+        exp_alerts:
+          - exp_labels: {policy: login, version: "1", severity: warning}
+            exp_annotations:
+              summary: A decision callback failed. Check the application telemetry sink.
+      - eval_time: 10m
+        alertname: SteleBurstCapacity
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: SteleDecisionCallbackErrors
+        exp_alerts: []

@@ -1,0 +1,68 @@
+{
+  "name": "antiforeign-stele",
+  "version": "1.0.0",
+  "description": "Observe browser automation, preview route policies and enforce agent or rate limits in Node.js and Fetch handlers.",
+  "keywords": [
+    "browser-automation",
+    "bot-detection",
+    "middleware",
+    "rate-limiting",
+    "prometheus"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/handlecusion/antiforeign-stele.git"
+  },
+  "homepage": "https://github.com/handlecusion/antiforeign-stele#readme",
+  "bugs": {
+    "url": "https://github.com/handlecusion/antiforeign-stele/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "default": "./dist/browser.js"
+    },
+    "./metrics": {
+      "types": "./dist/metrics.d.ts",
+      "default": "./dist/metrics.js"
+    }
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "examples/probe.html",
+    "examples/probe.mjs",
+    "examples/stele.rules.yml",
+    "CHANGELOG.md",
+    "README.en.md",
+    "assets/cheokhwabi.webp"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "probe": "npm run build && node examples/probe.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:pack": "node scripts/test-pack.mjs",
+    "test:alerts": "promtool check rules examples/stele.rules.yml && promtool test rules test/alerts.yml",
+    "release:check": "npm test && node scripts/test-pack.mjs --release"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
