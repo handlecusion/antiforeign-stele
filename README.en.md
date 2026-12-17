@@ -14,10 +14,17 @@ I’d still like an agent to look up concert times for me. You can start by obse
 
 This ESM package targets Node.js 20 or later. It includes TypeScript declarations and has no runtime dependencies.
 
-Before publication, run `npm ci && npm run release:check` in this repository and install the archive with `npm install /path/to/antiforeign-stele-1.0.0.tgz`. Once published, run the following in each frontend and server project.
+Until the first npm release, build the archive in this repository.
 
 ```sh
-npm install antiforeign-stele
+npm ci --ignore-scripts
+npm run release:check
+```
+
+In each frontend and server project, replace the path below with the location of the archive you just built.
+
+```sh
+npm install /path/to/antiforeign-stele-1.0.0.tgz
 ```
 
 ## Protect a booking route
@@ -145,38 +152,42 @@ app.post("/api/reservations", guard.middleware(), reserve)
 
 `repeated-center` flags clicks on two different elements within 30 seconds when each lands within 0.25 CSS pixels of the center on both axes. Clicking the same button twice does not trigger this signal. People can click precise centers too, so the default policy and the example above only observe this signal.
 
-### Coverage
+## Confirmed agent blocks
 
-Run `npm run probe` in this repository or `node node_modules/antiforeign-stele/examples/probe.mjs` in a project with the package installed. Open the local URL it prints. The test page sends no form values. Use `npm run probe -- --shadow` to observe without blocking. Inspect `/metrics` on the same local server.
+For each trial, the tool filled in two fields and clicked the submit button on a local test page. The table lists only requests where the server blocked `POST /check` with HTTP 403.
 
-We tested the policy above with v0.4.0. Both browsers opened the page as `unknown` and passed.
+| Package version | Tool | Test environment and route | Signals | Response |
+| --- | --- | --- | --- | --- |
+| v0.4.0 | Aside CLI | Local `POST /check` | `automated-click`, `keyless-fill` | HTTP 403 |
+| v0.4.0 | ego-lite CLI | Local `POST /check` | `automated-click`, `keyless-fill` | HTTP 403 |
+| v0.2.0 | Browser Use 1.0.12 (headless Chromium) | Local `POST /check` | `browser-use`, `automated-click`, `webdriver`, `headless` | HTTP 403 |
+| v0.2.0 | ego-lite 0.6.5.30 | Local `POST /check` | `automated-click`, `keyless-fill` | HTTP 403 |
+| v0.2.0 | Aside CLI 2.26.1213.1715 | Local `POST /check` | `automated-click`, `keyless-fill` | HTTP 403 |
 
-| Browser | CLI filled both fields and clicked submit | Peekaboo sent individual macOS keystrokes and pressed Enter |
-| --- | --- | --- |
-| Aside | `likely-automated` · 403 | `manual-like` · 200 |
-| ego-lite | `likely-automated` · 403 | `manual-like` · 200 |
+The local probes used different policies.
 
-Each cell represents one submission. Both CLIs triggered `automated-click` and `keyless-fill`. Peekaboo is itself an automation tool. These trials cannot measure the false positive rate for real users.
+- v0.4.0 used `blockOn: ["agent", "automation"]`. Both CLIs triggered an automated click and a keyless fill, resulting in `likely-automated` activity. The trial notes did not include the CLI versions.
+- v0.2.0 used `blockOn: ["browser-use", "automated-click"]`. Either signal was sufficient to block a request.
 
-#### Earlier versions
+Each row represents one submission. These trials cannot establish detection or false positive rates.
 
-Each trial involved filling both fields and submitting the form. The first three tools ran against the local probe. Both Pickle trials used a Vercel page configured to allow all requests.
+### Does this block Pickle?
 
-| Tool | Package version | Signals on submission | Result |
-| --- | --- | --- | --- |
-| Browser Use 1.0.12, local headless Chromium | v0.2.0 | `browser-use`, `automated-click`, `webdriver`, `headless` | 403 |
-| ego-lite 0.6.5.30 | v0.2.0 | `automated-click`, `keyless-fill` | 403 |
-| Aside CLI 2.26.1213.1715 | v0.2.0 | `automated-click`, `keyless-fill` | 403 |
-| Pickle, first submission | v0.2.0 | No signals | Allowed |
-| Pickle, second submission | v0.3.0 | `repeated-center` | Observed and allowed |
+The Pickle trials on Vercel only observed activity. We recorded `repeated-center` in v0.3.0. This signal alone is too weak to justify a block. [Pickle can hand control of the browser back to a person during a task.](https://www.pickle.com/help/tasks/take-over-browser)
 
-In the second Pickle trial, two of three mouse presses landed at the centers of different elements, triggering `repeated-center`. The first trial did not count distinct targets. One Pickle trial per version is too little data to estimate detection or false positive rates.
-
-[Pickle works in its own browser and can hand control to a person.](https://www.pickle.com/help/tasks/take-over-browser) Behavioral signals alone cannot identify the product. Read-only browsing and clients that omit the hints can go undetected. [User-Agent strings can be spoofed](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Browser_detection_using_the_user_agent). Keep authorization checks on the server.
+Behavioral signals alone cannot identify a product. Read-only browsing and clients that omit the hints can go undetected. [User-Agent strings can be spoofed](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Browser_detection_using_the_user_agent). Keep authorization checks on the server.
 
 `tool` matches the literal product names `Pickle`, `PickleAI`, `Browser-Use`, `BrowserUse`, `ego-lite`, `ego-browser`, `EgoLite` and `Aside` in a User-Agent. A generic Chrome User-Agent leaves it `null`. Product matching is case-insensitive and exact, so `Pickleball` does not match `Pickle`.
 
-**Changed in v0.4.0** — Tool names now appear in `tool` and `byTool`. Only products on the configured `agents` list appear in `agent` and `byAgent`. A lone `tool` signal now defaults to `allow`. Replacing the default `agents` list with one containing a browser name or adding `tool` to `blockOn` can also block direct use.
+Since v0.4.0, tool names appear in `tool` and `byTool`. Only products on the configured `agents` list appear in `agent` and `byAgent`. A lone `tool` signal defaults to `allow`. Replacing the default `agents` list with one containing a browser name or adding `tool` to `blockOn` can also block direct use.
+
+### Reproduce a block locally
+
+Run `npm run probe` in this repository or `node node_modules/antiforeign-stele/examples/probe.mjs` in a project with the package installed. Open the local URL it prints. The test page sends no form values.
+
+Inspect `/metrics` on the same server. Use `npm run probe -- --shadow` to preview policy decisions. For a new entry, confirm the actual denial and record the package and tool versions, environment, request path, policy, signals and HTTP status.
+
+See the [experiment guide](https://github.com/handlecusion/antiforeign-stele/blob/main/lab/README.md) for a comparison of direct input and automation under the same conditions.
 
 ## Count bursts
 
@@ -261,6 +272,12 @@ sum by (job, policy, version, mode) (rate(stele_would_block_total[5m]))
 Use `stele_blocked_total` in the numerator for the actual denial rate. Before enabling enforcement, check the number of verified human samples alongside the false positive rate in shadow mode. After rollout, monitor conversion and actual denials. Watch for increases in `stele_callback_errors_total` and `stele_burst_skipped_total`, spikes in missing SDK markers and higher `stele_decision_duration_seconds` latency.
 
 Add the [example alert rules](./examples/stele.rules.yml) to Prometheus `rule_files`. They warn when projected denials exceed 1% of at least 200 confirmed human requests over 30 minutes or SDK markers are missing from over 20% of at least 100 `reservations` requests over 10 minutes. Each condition must persist for five minutes. Other rules report burst capacity skips and callback errors in the last five minutes. Adapt policy names, grouping and thresholds to your traffic. Configure notification delivery in your own Alertmanager.
+
+## Reporting problems and contributing
+
+Use the [issue forms](https://github.com/handlecusion/antiforeign-stele/issues/new/choose) to report a false positive, missed detection or tool support request. Read the [contribution guide](https://github.com/handlecusion/antiforeign-stele/blob/main/CONTRIBUTING.md) before changing detection rules.
+
+Report vulnerabilities and specific bypass techniques privately using the [security policy](https://github.com/handlecusion/antiforeign-stele/security/policy).
 
 ## Verification and license
 

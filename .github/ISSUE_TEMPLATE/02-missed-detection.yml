@@ -1,0 +1,42 @@
+name: 미탐 신고
+description: 자동화 도구를 사용했으나 예상한 신호가 감지되지 않았습니다.
+title: "[미탐] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        도구를 평소처럼 사용한 상황과 판정 결과만 적어 주세요. 구체적인 우회 절차는 [비공개로 제보](https://github.com/handlecusion/antiforeign-stele/security/policy)해 주세요.
+        원본 요청과 로그, 인증 정보, 실험 링크, 확인 코드는 첨부하지 마세요.
+  - type: input
+    id: environment
+    attributes:
+      label: 척화비 버전과 자동화 도구
+      description: 척화비 버전 또는 커밋, 도구 이름과 버전, 브라우저와 운영체제를 적어 주세요.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 동작 모드
+      description: shadow에서는 차단 조건에 걸려도 요청을 허용합니다.
+      options:
+        - enforce
+        - shadow
+        - 모름
+    validations:
+      required: true
+  - type: textarea
+    id: operation
+    attributes:
+      label: 자동화한 작업
+      description: 도구가 수행한 작업과 사람이 직접 조작한 구간을 구분해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 예상한 신호와 실제 판정
+      description: SDK 연결 여부, 정책, signals, activity, wouldBlock, action과 실제 HTTP 상태 코드 중 확인한 내용을 적어 주세요.
+    validations:
+      required: true

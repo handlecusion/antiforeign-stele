@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 취약점 비공개 제보
+    url: https://github.com/handlecusion/antiforeign-stele/security/policy
+    about: 구체적인 우회 방법이나 개인정보 노출 문제는 보안 제보 안내를 따라 주세요.

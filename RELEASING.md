@@ -1,5 +1,13 @@
 # 척화비 npm 출시 절차
 
+## GitHub 저장소 공개 시 확인할 사항
+
+저장소 공개와 npm 배포는 별도 작업입니다. 비공개 상태에서 문서나 보호 규칙을 바꿔도 npm에 배포되지 않습니다.
+
+- 공개 전에는 최신 커밋과 이전 이력, Actions 실행 로그와 아티팩트에 실험 링크나 인증 정보가 없는지 확인합니다. [저장소 공개 범위 변경 안내](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)를 참고하세요.
+- 공개한 직후 [비공개 취약점 제보](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository)를 활성화합니다. 보안 권고 페이지에서 **Report a vulnerability** 버튼과 [보안 제보 안내](./SECURITY.md)의 링크를 확인합니다.
+- `main`의 강제 푸시와 삭제, `v*` 태그의 변경과 삭제를 막는 규칙이 계속 적용되는지 확인합니다. 외부 기여자의 워크플로 실행 승인 설정과 Dependabot 알림도 점검합니다.
+
 ## 배포 전 확인
 
 1. `package.json`과 `package-lock.json`의 버전과 MIT 표기, `LICENSE`의 저작권자, `CHANGELOG.md`와 한·영 README를 확인합니다.
@@ -19,7 +27,7 @@ tar -tzf "$archive"
 
 [Prometheus의 promtool](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/)이 설치된 환경에서는 `npm run test:alerts`로 예제 규칙과 경고 발생·해제 조건을 검증합니다. `npm run probe -- --shadow`가 출력한 로컬 주소의 `/metrics`를 `promtool check metrics`로 검사할 수 있습니다. 알림 기준은 예시이며 자동 적용되지 않습니다.
 
-## 첫 공개
+## npm 첫 공개
 
 처음 공개할 때는 npm 계정에서 2단계 인증을 설정하고, 공개할 계정 및 패키지 이름과 배포 권한을 확인합니다. 조회 시 404가 나와도 이름 사용이 보장되지는 않습니다. [npm의 단계별 배포](https://docs.npmjs.com/staged-publishing/)에는 Node.js 22.14.0 이상과 npm 11.15.0 이상이 필요합니다.
 
@@ -51,4 +59,4 @@ npm view "antiforeign-stele@$version" version license dist.integrity --registry=
 npm view antiforeign-stele dist-tags --registry=https://registry.npmjs.org/
 ```
 
-`dist.integrity`와 검증 로그의 SHA-512 값, MIT 표기, `latest` 태그를 확인합니다. 새 프로젝트에서 공개 버전을 설치해 서버, 브라우저, 지표 모듈을 가져올 수 있는지 확인합니다. 운영 적용은 `shadow`에서 시작하고, 문제가 생기면 각 인스턴스를 다시 `shadow`로 전환합니다.
+`dist.integrity`와 검증 로그의 SHA-512 값, MIT 표기, `latest` 태그를 확인합니다. 새 프로젝트에서 공개 버전을 설치해 서버, 브라우저, 지표 모듈을 가져올 수 있는지 확인합니다. 첫 배포 검증을 마치면 한·영 README에 `npm install antiforeign-stele`과 공식 패키지 링크를 반영합니다. 운영 적용은 `shadow`에서 시작하고 문제가 생기면 각 인스턴스를 다시 `shadow`로 전환합니다.

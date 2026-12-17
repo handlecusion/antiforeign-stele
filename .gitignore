@@ -3,3 +3,9 @@ dist/
 *.tgz
 .DS_Store
 /.stele-lab/
+.env
+.env.*
+!.env.example
+.vercel/
+.npmrc
+*.log

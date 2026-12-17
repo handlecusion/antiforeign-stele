@@ -1,8 +1,14 @@
 {
   "name": "antiforeign-stele",
   "version": "1.0.0",
-  "description": "Observe browser automation, preview route policies and enforce agent or rate limits in Node.js and Fetch handlers.",
+  "description": "척화비는 AI 에이전트 감지와 차단을 위한 npm 패키지입니다. 브라우저 자동화를 감지하고 Node.js, Express, Fetch에서 경로별로 차단 정책을 적용합니다.",
   "keywords": [
+    "척화비",
+    "에이전트 감지",
+    "에이전트 차단",
+    "브라우저 자동화",
+    "ai-agent-detection",
+    "ai-agent-blocking",
     "browser-automation",
     "bot-detection",
     "middleware",

@@ -1,0 +1,41 @@
+name: 오탐 신고
+description: 사람이 직접 보낸 요청이 자동화로 분류되거나 차단됐습니다.
+title: "[오탐] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        가상의 예시로 설명해 주세요. 실제 입력값, 원본 헤더, IP, 쿠키, 토큰, 실험 링크와 확인 코드는 제외해 주세요.
+        취약점은 [보안 제보 안내](https://github.com/handlecusion/antiforeign-stele/security/policy)를 따라 주세요.
+  - type: input
+    id: environment
+    attributes:
+      label: 척화비 버전과 실행 환경
+      description: 척화비 버전 또는 커밋과 브라우저, 운영체제, 사용 중인 입력 도구의 버전을 적어 주세요.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 동작 모드
+      options:
+        - enforce
+        - shadow
+        - 모름
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 직접 조작한 순서
+      description: 한글 입력, 키보드 탐색, 자동 완성 등 어떤 방식으로 입력하고 제출했나요?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 예상한 동작과 실제 판정
+      description: 적용한 규칙, 감지 신호, action, wouldBlock과 실제 HTTP 상태 코드 중 확인한 내용을 적어 주세요.
+    validations:
+      required: true

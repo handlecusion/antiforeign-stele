@@ -1,0 +1,29 @@
+name: 새 도구 지원 요청
+description: 다른 브라우저나 에이전트의 자동화를 감지하는 기능을 제안합니다.
+title: "[도구 지원] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        공개 가능한 정보만 적어 주세요. 개인 계정, 비공개 주소, 초대 링크와 키는 제외해 주세요.
+        취약점은 [보안 제보 안내](https://github.com/handlecusion/antiforeign-stele/security/policy)를 따라 주세요.
+  - type: input
+    id: tool
+    attributes:
+      label: 도구 이름과 버전
+      description: 공개된 제품 소개나 공식 문서가 있다면 함께 알려 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 감지하려는 작업
+      description: 어떤 환경에서 어떤 작업을 자동화하나요? 감지하거나 차단하려는 시점을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: 직접 조작과 비교한 결과
+      description: 같은 브라우저에서 사람이 조작할 수 있는지, 직접 입력과 자동화에서 관찰한 차이가 있는지 알려 주세요.
