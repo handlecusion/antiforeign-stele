@@ -14,17 +14,10 @@ I’d still like an agent to look up concert times for me. You can start by obse
 
 This ESM package targets Node.js 20 or later. It includes TypeScript declarations and has no runtime dependencies.
 
-Until the first npm release, build the archive in this repository.
+The frontend and server use the same [npm package](https://www.npmjs.com/package/antiforeign-stele). If you manage them as separate projects, install it in each one.
 
 ```sh
-npm ci --ignore-scripts
-npm run release:check
-```
-
-In each frontend and server project, replace the path below with the location of the archive you just built.
-
-```sh
-npm install /path/to/antiforeign-stele-1.0.0.tgz
+npm install antiforeign-stele
 ```
 
 ## Protect a booking route

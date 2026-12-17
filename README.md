@@ -2,9 +2,9 @@
 
 척화비는 웹사이트에서 AI 에이전트의 요청을 감지하고 원하는 경로에서만 차단하는 npm 패키지입니다. 브라우저에서 클릭과 입력 패턴을 살피고 서버에서 이 신호와 User-Agent를 함께 확인합니다. Node.js와 Express, Fetch API를 지원합니다.
 
-[English](./README.en.md) · [설치](#설치) · [서버 설정](#nodejs에서-에이전트-차단하기) · [브라우저 연동](#브라우저에서-에이전트-감지하기) · [차단 실험](#에이전트-차단-실험-기록) · [운영 지표](#차단율과-오탐률-확인하기)
+[English](https://github.com/handlecusion/antiforeign-stele/blob/main/README.en.md) · [설치](#설치) · [서버 설정](#nodejs에서-에이전트-차단하기) · [브라우저 연동](#브라우저에서-에이전트-감지하기) · [차단 실험](#에이전트-차단-실험-기록) · [운영 지표](#차단율과-오탐률-확인하기)
 
-![등산길에서 척화비 위에 한 발을 척 올린 흥선대원군](./assets/cheokhwabi.webp)
+![등산길에서 척화비 위에 한 발을 척 올린 흥선대원군](https://raw.githubusercontent.com/handlecusion/antiforeign-stele/main/assets/cheokhwabi.webp)
 
 > 흥선대원군식 쇄국정책은 안타깝지만, 굳이 척화비를 세워야 한다면 예매 버튼 앞에만 세웁시다.
 
@@ -14,17 +14,10 @@
 
 Node.js 20 이상에서 사용할 수 있는 ESM 패키지입니다. TypeScript 타입 선언을 포함하며 런타임 의존성은 없습니다.
 
-npm에 정식으로 배포하기 전까지는 이 저장소에서 설치 파일을 만드세요.
+프런트엔드와 서버에서 같은 [npm 패키지](https://www.npmjs.com/package/antiforeign-stele)를 씁니다. 두 프로젝트를 따로 관리한다면 각각 설치하세요.
 
 ```sh
-npm ci --ignore-scripts
-npm run release:check
-```
-
-프런트엔드와 서버 프로젝트에서 각각 아래 명령을 실행하세요. 파일 경로는 방금 만든 압축 파일의 실제 위치로 바꿔 주세요.
-
-```sh
-npm install /path/to/antiforeign-stele-1.0.0.tgz
+npm install antiforeign-stele
 ```
 
 ## Node.js에서 에이전트 차단하기
@@ -304,7 +297,7 @@ sum by (job, policy, version, mode) (rate(stele_would_block_total[5m]))
 
 `stele_callback_errors_total`과 `stele_burst_skipped_total`이 늘거나 SDK 누락률이 급증하는지 확인하세요. 판정에 걸린 시간은 `stele_decision_duration_seconds`로 볼 수 있습니다.
 
-[알림 규칙 예시](./examples/stele.rules.yml)를 Prometheus의 `rule_files`에 추가하면 다음 두 조건 중 하나가 5분 동안 이어질 때 경고합니다.
+[알림 규칙 예시](https://github.com/handlecusion/antiforeign-stele/blob/main/examples/stele.rules.yml)를 Prometheus의 `rule_files`에 추가하면 다음 두 조건 중 하나가 5분 동안 이어질 때 경고합니다.
 
 - 최근 30분간 사람이 보낸 것으로 확인한 요청이 200건 이상이고 그중 차단 조건에 걸린 비율이 1%를 넘었습니다.
 - 최근 10분간 `reservations` 요청이 100건 이상이고 SDK 누락률이 20%를 넘었습니다.
@@ -321,4 +314,4 @@ sum by (job, policy, version, mode) (rate(stele_would_block_total[5m]))
 
 `npm test`는 빌드와 동작을 검증합니다. `npm run test:pack`은 패키지 구성과 외부 프로젝트의 오프라인 설치, 타입, 동작을 검사합니다. `npm run release:check`는 전체 검사 후 같은 파일로 `npm publish --dry-run`을 실행하고 검증된 압축 파일을 저장합니다. 레지스트리에 업로드하지 않습니다.
 
-[변경 이력](./CHANGELOG.md) · [MIT 라이선스](./LICENSE) · 삽화는 GPT Image로 만들었습니다.
+[변경 이력](https://github.com/handlecusion/antiforeign-stele/blob/main/CHANGELOG.md) · [MIT 라이선스](https://github.com/handlecusion/antiforeign-stele/blob/main/LICENSE) · 삽화는 GPT Image로 만들었습니다.
